@@ -1,0 +1,43 @@
+# Django #
+##########
+*.log
+*.pot
+*.pyc
+__pycache__/
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+/media/
+/static/
+
+# Python #
+##########
+*.py[cod]
+*$py.class
+
+# Environments #
+################
+.env
+.venv
+env/
+venv/
+virtenv/
+
+# Sensitive Files #
+###################
+*.json
+!/backend/package.json
+!/backend/package-lock.json
+
+# IDE / Editor #
+################
+.vscode/
+.idea/
+
+# Staticfiles #
+###############
+staticfiles/
+
+# Other #
+#########
+.DS_Store

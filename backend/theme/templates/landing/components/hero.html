@@ -1,0 +1,62 @@
+<section class="pt-24 md:pt-32 lg:pt-40 pb-16 bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+            <!-- Left Content -->
+            <div class="space-y-6">
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
+                    Connect <span class="text-indigo-600">Borrowers</span> & <span class="text-purple-600">Lenders</span> Seamlessly
+                </h1>
+                <p class="text-lg md:text-xl text-gray-600">
+                    A modern, secure platform that makes lending and borrowing simple, transparent, and efficient. Join thousands of users building financial connections.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="{% url 'accounts:borrower_signup' %}" class="bg-indigo-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-indigo-700 transition duration-300 text-center shadow-lg">
+                        Start as Borrower
+                    </a>
+                    <a href="{% url 'accounts:lender_signup' %}" class="bg-purple-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-purple-700 transition duration-300 text-center shadow-lg">
+                        Start as Lender
+                    </a>
+                </div>
+                <div class="flex items-center gap-8 pt-4">
+                    <div>
+                        <p class="text-2xl font-bold text-gray-900">500+</p>
+                        <p class="text-gray-600">Active Users</p>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-gray-900">₱500k+</p>
+                        <p class="text-gray-600">Loans Facilitated</p>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-gray-900">95%</p>
+                        <p class="text-gray-600">Satisfaction Rate</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Image/Illustration -->
+            <div class="hidden md:block">
+                <div class="bg-gradient-to-br from-indigo-400 to-purple-500 rounded-2xl shadow-2xl p-8 transform hover:scale-105 transition duration-300">
+                    <div class="bg-white rounded-xl p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-900">Quick Match</p>
+                                    <p class="text-sm text-gray-600">Find perfect lending partners</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div class="h-full bg-indigo-600 w-3/4 rounded-full"></div>
+                        </div>
+                        <p class="text-sm text-gray-600">75% profile complete</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

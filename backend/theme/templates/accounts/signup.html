@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up - Avendro{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-purple-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8 bg-white p-10 rounded-xl shadow-2xl">
+        <div>
+            <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+                Create a new account
+            </h2>
+            <p class="mt-2 text-center text-sm text-gray-600">
+                Already have an account? <a href="{% url 'accounts:login' %}" class="font-medium text-indigo-600 hover:text-indigo-500">Sign in</a>
+            </p>
+        </div>
+        <!-- Add an ID to the form for the script -->
+        <form id="signup-form" class="mt-8 space-y-6" method="POST">
+            {% csrf_token %}
+            <div class="rounded-md shadow-sm space-y-4">
+                <div>
+                    <label for="full-name" class="sr-only">Full Name</label>
+                    <input id="full-name" name="full_name" type="text" required class="appearance-none rounded-md relative block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Full Name">
+                </div>
+                <div>
+                    <label for="email-address" class="sr-only">Email address</label>
+                    <input id="email-address" name="email" type="email" autocomplete="email" required class="appearance-none rounded-md relative block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Email address">
+                </div>
+                <div>
+                    <label for="password" class="sr-only">Password</label>
+                    <input id="password" name="password" type="password" autocomplete="new-password" required class="appearance-none rounded-md relative block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Password (min. 6 characters)">
+                </div>
+            </div>
+
+            <!-- Error message container -->
+            <div id="error-message" class="text-red-500 text-sm hidden"></div>
+
+            <div>
+                <button type="submit" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Create Account
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+    // 1. Initialize Firebase
+    const firebaseConfig = JSON.parse('{{ firebase_config|safe|escapejs }}');
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    // 2. Add form submission handler
+    const signupForm = document.getElementById('signup-form');
+    const errorMessageDiv = document.getElementById('error-message');
+
+    signupForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        errorMessageDiv.classList.add('hidden'); // Hide previous errors
+
+        const fullName = signupForm['full-name'].value;
+        const email = signupForm['email-address'].value;
+        const password = signupForm.password.value;
+
+        try {
+            // 3. Create user with Firebase Auth
+            const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+            const user = userCredential.user;
+            
+            // 4. (Optional) Update the user's profile with their full name
+            await user.updateProfile({ displayName: fullName });
+
+            // 5. Get the Firebase ID token
+            const idToken = await user.getIdToken(true);
+
+            // 6. Send the token to the Django backend
+            const response = await fetch("{% url 'accounts:firebase_auth' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}',
+                },
+                body: JSON.stringify({ id_token: idToken }),
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                console.log('Backend response:', data);
+                // Redirect to a dashboard or home page on success
+                window.location.href = "/"; // TODO: Change to a dashboard URL
+            } else {
+                const errorData = await response.json();
+                throw new Error(errorData.error || 'Backend authentication failed.');
+            }
+        } catch (error) {
+            console.error('Signup failed:', error);
+            errorMessageDiv.textContent = error.message;
+            errorMessageDiv.classList.remove('hidden');
+        }
+    });
+</script>
+{% endblock %}

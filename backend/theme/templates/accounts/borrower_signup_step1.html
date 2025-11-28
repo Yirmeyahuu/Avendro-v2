@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}Borrower Signup: Step 1{% endblock %}
+{% block content %}
+<div class="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div class="sm:mx-auto sm:w-full sm:max-w-3xl">
+        <div class="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+            <div class="text-center">
+                <h2 class="text-3xl font-extrabold text-gray-900">Borrower Registration (1/2)</h2>
+                <p class="mt-2 text-sm text-gray-600">Please provide your personal information</p>
+            </div>
+            
+            <form method="POST" class="mt-8 space-y-8">
+                {% csrf_token %}
+
+                <!-- Personal Details Section -->
+                <div>
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Personal Details</h3>
+                    <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+                        <div>
+                            <label for="{{ form.date_of_birth.id_for_label }}" class="block text-sm font-medium text-gray-700">{{ form.date_of_birth.label }}</label>
+                            {{ form.date_of_birth }}
+                        </div>
+                        <div>
+                            <label for="{{ form.gender.id_for_label }}" class="block text-sm font-medium text-gray-700">{{ form.gender.label }}</label>
+                            {{ form.gender }}
+                        </div>
+                        <div>
+                            <label for="{{ form.marital_status.id_for_label }}" class="block text-sm font-medium text-gray-700">{{ form.marital_status.label }}</label>
+                            {{ form.marital_status }}
+                        </div>
+                        <div>
+                            <label for="{{ form.contact_information.id_for_label }}" class="block text-sm font-medium text-gray-700">{{ form.contact_information.label }}</label>
+                            {{ form.contact_information }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Address Section -->
+                <div>
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Current Address</h3>
+                    <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+                        <div class="sm:col-span-2">
+                            <label for="{{ form.current_street_address.id_for_label }}" class="block text-sm font-medium text-gray-700">{{ form.current_street_address.label }}</label>
+                            {{ form.current_street_address }}
+                        </div>
+                        <div>
+                            <label for="{{ form.current_barangay.id_for_label }}" class="block text-sm font-medium text-gray-700">{{ form.current_barangay.label }}</label>
+                            {{ form.current_barangay }}
+                        </div>
+                        <div>
+                            <label for="{{ form.current_city.id_for_label }}" class="block text-sm font-medium text-gray-700">{{ form.current_city.label }}</label>
+                            {{ form.current_city }}
+                        </div>
+                        <div>
+                            <label for="{{ form.current_postal_code.id_for_label }}" class="block text-sm font-medium text-gray-700">{{ form.current_postal_code.label }}</label>
+                            {{ form.current_postal_code }}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Permanent Address Section -->
+                <div>
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Permanent Address</h3>
+                    
+                    <!-- Add this checkbox -->
+                    <div class="mt-4 flex items-start">
+                        <div class="flex items-center h-5">
+                            <input id="same-as-current" name="same_as_current" type="checkbox" class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded">
+                        </div>
+                        <div class="ml-3 text-sm">
+                            <label for="same-as-current" class="font-medium text-gray-700">Same as current address</label>
+                        </div>
+                    </div>
+
+                    <!-- Add an ID to this container -->
+                    <div id="permanent-address-fields" class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+                        <div class="sm:col-span-2">
+                            <label for="{{ form.permanent_street_address.id_for_label }}" class="block text-sm font-medium text-gray-700">{{ form.permanent_street_address.label }}</label>
+                            {{ form.permanent_street_address }}
+                        </div>
+                        <div>
+                            <label for="{{ form.permanent_barangay.id_for_label }}" class="block text-sm font-medium text-gray-700">{{ form.permanent_barangay.label }}</label>
+                            {{ form.permanent_barangay }}
+                        </div>
+                        <div>
+                            <label for="{{ form.permanent_city.id_for_label }}" class="block text-sm font-medium text-gray-700">{{ form.permanent_city.label }}</label>
+                            {{ form.permanent_city }}
+                        </div>
+                        <div>
+                            <label for="{{ form.permanent_postal_code.id_for_label }}" class="block text-sm font-medium text-gray-700">{{ form.permanent_postal_code.label }}</label>
+                            {{ form.permanent_postal_code }}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Submission Button -->
+                <div class="pt-5">
+                    <div class="flex justify-end">
+                        <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Next Step</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block page_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const checkbox = document.getElementById('same-as-current');
+        const permanentAddressContainer = document.getElementById('permanent-address-fields');
+        
+        // Define source and destination fields
+        const fields = {
+            '{{ form.current_street_address.id_for_label }}': '{{ form.permanent_street_address.id_for_label }}',
+            '{{ form.current_barangay.id_for_label }}': '{{ form.permanent_barangay.id_for_label }}',
+            '{{ form.current_city.id_for_label }}': '{{ form.permanent_city.id_for_label }}',
+            '{{ form.current_postal_code.id_for_label }}': '{{ form.permanent_postal_code.id_for_label }}'
+        };
+
+        checkbox.addEventListener('change', function() {
+            if (this.checked) {
+                // Copy values from current to permanent fields
+                for (const sourceId in fields) {
+                    const destinationId = fields[sourceId];
+                    const sourceElement = document.getElementById(sourceId);
+                    const destinationElement = document.getElementById(destinationId);
+                    if (sourceElement && destinationElement) {
+                        destinationElement.value = sourceElement.value;
+                    }
+                }
+                // Hide the permanent address section
+                permanentAddressContainer.style.display = 'none';
+            } else {
+                // Unhide the permanent address section
+                permanentAddressContainer.style.display = 'grid';
+                // Optionally, you could clear the fields when unchecking
+                for (const sourceId in fields) {
+                    const destinationId = fields[sourceId];
+                    const destinationElement = document.getElementById(destinationId);
+                    if (destinationElement) {
+                        destinationElement.value = '';
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

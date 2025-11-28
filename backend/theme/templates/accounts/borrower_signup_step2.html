@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Borrower Signup: Final Step{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-100 p-6">
+    <div class="w-full max-w-md bg-white p-8 rounded-lg shadow-md">
+        <h2 class="text-2xl font-bold text-center mb-2">Borrower Registration (Final Step)</h2>
+        <p class="text-center text-gray-600 mb-6">Create Your Login Account</p>
+        <form id="signup-form" class="space-y-6">
+            {% csrf_token %}
+            <div>
+                <label for="full-name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                <input id="full-name" type="text" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+            <div>
+                <label for="email-address" class="block text-sm font-medium text-gray-700">Email Address</label>
+                <input id="email-address" type="email" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                <input id="password" type="password" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+            <div id="error-message" class="text-red-500 text-sm hidden"></div>
+            <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">Complete Registration</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+    const firebaseConfig = JSON.parse('{{ firebase_config|safe|escapejs }}');
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const signupForm = document.getElementById('signup-form');
+    const errorMessageDiv = document.getElementById('error-message');
+    const borrowerData = JSON.parse('{{ borrower_data|safe|escapejs }}');
+
+    signupForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const fullName = signupForm['full-name'].value;
+        const email = signupForm['email-address'].value;
+        const password = signupForm.password.value;
+
+        try {
+            const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+            await userCredential.user.updateProfile({ displayName: fullName });
+            const idToken = await userCredential.user.getIdToken(true);
+
+            const response = await fetch("{% url 'accounts:complete_borrower_signup' %}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                body: JSON.stringify({
+                    id_token: idToken,
+                    borrower_data: borrowerData
+                }),
+            });
+
+            if (response.ok) {
+                window.location.href = "/"; // Redirect to dashboard
+            } else {
+                const errorData = await response.json();
+                throw new Error(errorData.error || 'Backend registration failed.');
+            }
+        } catch (error) {
+            errorMessageDiv.textContent = error.message;
+            errorMessageDiv.classList.remove('hidden');
+        }
+    });
+</script>
+{% endblock %}

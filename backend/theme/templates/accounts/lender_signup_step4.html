@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Lender Signup: Final Step{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-100 p-6">
+    <div class="w-full max-w-lg bg-white p-8 rounded-lg shadow-md">
+        <h2 class="text-2xl font-bold text-center mb-2">Lender Registration (Final Step)</h2>
+        <p class="text-center text-gray-600 mb-6">Create Your Login Account</p>
+        
+        <form id="signup-form" method="POST">
+            {% csrf_token %}
+            <div class="space-y-4">
+                <div>
+                    <label for="full-name">Full Name</label>
+                    <input id="full-name" name="full_name" type="text" required class="w-full px-3 py-2 border rounded-md">
+                </div>
+                <div>
+                    <label for="email-address">Email Address</label>
+                    <input id="email-address" name="email" type="email" required class="w-full px-3 py-2 border rounded-md">
+                </div>
+                <div>
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" required class="w-full px-3 py-2 border rounded-md">
+                </div>
+            </div>
+            <div id="error-message" class="text-red-500 text-sm mt-4 hidden"></div>
+            <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-md mt-6 hover:bg-indigo-700">Complete Registration</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+    const firebaseConfig = JSON.parse('{{ firebase_config|safe|escapejs }}');
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    const signupForm = document.getElementById('signup-form');
+    const errorMessageDiv = document.getElementById('error-message');
+    const lenderData = JSON.parse('{{ lender_data|safe|escapejs }}');
+
+    signupForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        errorMessageDiv.classList.add('hidden');
+
+        const fullName = signupForm['full-name'].value;
+        const email = signupForm['email-address'].value;
+        const password = signupForm.password.value;
+
+        try {
+            // 1. Create user in Firebase
+            const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+            await userCredential.user.updateProfile({ displayName: fullName });
+            const idToken = await userCredential.user.getIdToken(true);
+
+            // 2. Send token AND lender data to our new backend endpoint
+            const response = await fetch("{% url 'accounts:complete_lender_signup' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}',
+                },
+                body: JSON.stringify({
+                    id_token: idToken,
+                    lender_data: lenderData
+                }),
+            });
+
+            if (response.ok) {
+                window.location.href = "/"; // Redirect to dashboard on success
+            } else {
+                const errorData = await response.json();
+                throw new Error(errorData.error || 'Backend registration failed.');
+            }
+        } catch (error) {
+            console.error('Final signup step failed:', error);
+            errorMessageDiv.textContent = error.message;
+            errorMessageDiv.classList.remove('hidden');
+        }
+    });
+</script>
+{% endblock %}
